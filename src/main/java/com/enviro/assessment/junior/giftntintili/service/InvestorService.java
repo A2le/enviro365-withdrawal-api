@@ -3,6 +3,7 @@ package com.enviro.assessment.junior.giftntintili.service;
 import com.enviro.assessment.junior.giftntintili.dto.PortfolioResponse;
 import com.enviro.assessment.junior.giftntintili.dto.ProductResponse;
 import com.enviro.assessment.junior.giftntintili.entity.Investor;
+import com.enviro.assessment.junior.giftntintili.exception.ResourceNotFoundException;
 import com.enviro.assessment.junior.giftntintili.repository.InvestorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +27,11 @@ public class InvestorService {
      */
     public PortfolioResponse getPortfolio(Long investorId) {
         Investor investor = investorRepository.findById(investorId)
-                .orElseThrow(() -> new RuntimeException("Investor not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Investor with ID " + investorId + " was not found"
+                        )
+                );
 
         List<ProductResponse> products = investor.getProducts()
                 .stream()

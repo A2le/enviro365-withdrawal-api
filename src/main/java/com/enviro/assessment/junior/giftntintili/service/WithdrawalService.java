@@ -6,6 +6,7 @@ import com.enviro.assessment.junior.giftntintili.entity.Product;
 import com.enviro.assessment.junior.giftntintili.entity.ProductType;
 import com.enviro.assessment.junior.giftntintili.entity.Withdrawal;
 import com.enviro.assessment.junior.giftntintili.exception.BusinessRuleException;
+import com.enviro.assessment.junior.giftntintili.exception.ResourceNotFoundException;
 import com.enviro.assessment.junior.giftntintili.repository.ProductRepository;
 import com.enviro.assessment.junior.giftntintili.repository.WithdrawalRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +30,11 @@ public class WithdrawalService {
      */
     public WithdrawalResponse createWithdrawal(WithdrawalRequest request) {
         Product product = productRepository.findById(request.productId())
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Product with ID " + request.productId() + " was not found"
+                        )
+                );
 
         validateWithdrawal(product, request.amount());
 
