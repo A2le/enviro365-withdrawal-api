@@ -1,0 +1,87 @@
+package com.enviro.assessment.junior.giftntintili.service;
+
+import com.enviro.assessment.junior.giftntintili.dto.WithdrawalRequest;
+import com.enviro.assessment.junior.giftntintili.dto.WithdrawalResponse;
+import com.enviro.assessment.junior.giftntintili.entity.Product;
+import com.enviro.assessment.junior.giftntintili.entity.ProductType;
+import com.enviro.assessment.junior.giftntintili.entity.Withdrawal;
+import com.enviro.assessment.junior.giftntintili.exception.BusinessRuleException;
+import com.enviro.assessment.junior.giftntintili.repository.ProductRepository;
+import com.enviro.assessment.junior.giftntintili.repository.WithdrawalRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+/**
+ * Contains business logic for withdrawal creation and validation.
+ */
+@Service
+@RequiredArgsConstructor
+public class WithdrawalService {
+
+    private final ProductRepository productRepository;
+    private final WithdrawalRepository withdrawalRepository;
+
+    /**
+     * Creates a withdrawal after validating all business rules.
+     */
+    public WithdrawalResponse createWithdrawal(WithdrawalRequest request) {
+        Product product = productRepository.findById(request.productId())
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+
+        validateWithdrawal(product, request.amount());
+
+        BigDecimal remainingBalance = product.getBalance().subtract(request.amount());
+
+        product.setBalance(remainingBalance);
+
+        Withdrawal withdrawal = Withdrawal.builder()
+                .product(product)
+                .amount(request.amount())
+                .withdrawalDate(LocalDateTime.now())
+                .build();
+
+        Withdrawal savedWithdrawal = withdrawalRepository.save(withdrawal);
+        productRepository.save(product);
+
+        return new WithdrawalResponse(
+                savedWithdrawal.getId(),
+                product.getId(),
+                product.getName(),
+                savedWithdrawal.getAmount(),
+                savedWithdrawal.getWithdrawalDate(),
+                remainingBalance
+        );
+    }
+
+    /**
+     * Validates withdrawal rules:
+     * 1. Retirement withdrawals require investor age greater than 65.
+     * 2. Withdrawal cannot exceed product balance.
+     * 3. Withdrawal cannot exceed 90% of product balance.
+     */
+    private void validateWithdrawal(Product product, BigDecimal amount) {
+        if (product.getType() == ProductType.RETIREMENT
+                && product.getInvestor().getAge() <= 65) {
+            throw new BusinessRuleException(
+                    "Retirement withdrawals are only allowed for investors older than 65"
+            );
+        }
+
+        if (amount.compareTo(product.getBalance()) > 0) {
+            throw new BusinessRuleException(
+                    "Withdrawal amount cannot exceed product balance"
+            );
+        }
+
+        BigDecimal maxWithdrawal = product.getBalance().multiply(new BigDecimal("0.90"));
+
+        if (amount.compareTo(maxWithdrawal) > 0) {
+            throw new BusinessRuleException(
+                    "Withdrawal amount cannot exceed 90% of the product balance"
+            );
+        }
+    }
+}
