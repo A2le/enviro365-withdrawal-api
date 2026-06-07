@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
  * Exposes withdrawal-related REST endpoints.
  */
@@ -28,5 +30,16 @@ public class WithdrawalController {
             @Valid @RequestBody WithdrawalRequest request
     ) {
         return withdrawalService.createWithdrawal(request);
+    }
+
+    /**
+     * Gets all withdrawal records.
+     *
+     * Example:
+     * GET /api/withdrawals
+     */
+    @GetMapping
+    public List<WithdrawalResponse> getAllWithdrawals() {
+        return withdrawalService.getAllWithdrawals();
     }
 }

@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * Contains business logic for withdrawal creation and validation.
@@ -88,5 +89,22 @@ public class WithdrawalService {
                     "Withdrawal amount cannot exceed 90% of the product balance"
             );
         }
+    }
+
+    /**
+     * Retrieves all withdrawal records.
+     */
+    public List<WithdrawalResponse> getAllWithdrawals() {
+        return withdrawalRepository.findAll()
+                .stream()
+                .map(withdrawal -> new WithdrawalResponse(
+                        withdrawal.getId(),
+                        withdrawal.getProduct().getId(),
+                        withdrawal.getProduct().getName(),
+                        withdrawal.getAmount(),
+                        withdrawal.getWithdrawalDate(),
+                        withdrawal.getProduct().getBalance()
+                ))
+                .toList();
     }
 }
