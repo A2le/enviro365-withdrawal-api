@@ -107,4 +107,24 @@ public class WithdrawalService {
                 ))
                 .toList();
     }
+
+    /**
+     * Exports all withdrawals as CSV text.
+     */
+    public String exportWithdrawalsToCsv() {
+        StringBuilder csv = new StringBuilder();
+
+        csv.append("Withdrawal ID,Product ID,Product Name,Amount,Withdrawal Date,Remaining Balance\n");
+
+        withdrawalRepository.findAll().forEach(withdrawal -> {
+            csv.append(withdrawal.getId()).append(",");
+            csv.append(withdrawal.getProduct().getId()).append(",");
+            csv.append(withdrawal.getProduct().getName()).append(",");
+            csv.append(withdrawal.getAmount()).append(",");
+            csv.append(withdrawal.getWithdrawalDate()).append(",");
+            csv.append(withdrawal.getProduct().getBalance()).append("\n");
+        });
+
+        return csv.toString();
+    }
 }
