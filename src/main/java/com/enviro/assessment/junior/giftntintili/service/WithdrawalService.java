@@ -46,6 +46,7 @@ public class WithdrawalService {
         Withdrawal withdrawal = Withdrawal.builder()
                 .product(product)
                 .amount(request.amount())
+                .remainingBalance(remainingBalance)
                 .withdrawalDate(LocalDateTime.now())
                 .build();
 
@@ -103,13 +104,13 @@ public class WithdrawalService {
                         withdrawal.getProduct().getName(),
                         withdrawal.getAmount(),
                         withdrawal.getWithdrawalDate(),
-                        withdrawal.getProduct().getBalance()
+                        withdrawal.getRemainingBalance()
                 ))
                 .toList();
     }
 
     /**
-     * Exports all withdrawals as CSV text.
+     * Exports all withdrawals as formatted CSV text.
      */
     public String exportWithdrawalsToCsv() {
         StringBuilder csv = new StringBuilder();
@@ -119,12 +120,32 @@ public class WithdrawalService {
         withdrawalRepository.findAll().forEach(withdrawal -> {
             csv.append(withdrawal.getId()).append(",");
             csv.append(withdrawal.getProduct().getId()).append(",");
-            csv.append(withdrawal.getProduct().getName()).append(",");
-            csv.append(withdrawal.getAmount()).append(",");
+            csv.append(escapeCsv(withdrawal.getProduct().getName())).append(",");
+            csv.append(formatMoney(withdrawal.getAmount())).append(",");
             csv.append(withdrawal.getWithdrawalDate()).append(",");
-            csv.append(withdrawal.getProduct().getBalance()).append("\n");
+            csv.append(formatMoney(withdrawal.getRemainingBalance())).append("\n");
         });
 
         return csv.toString();
+    }
+
+    /**
+     * Formats money values for easier reading in CSV exports.
+     */
+    private String formatMoney(BigDecimal amount) {
+        return "\"R " + amount.toPlainString() + "\"";
+    }
+
+    /**
+     * Escapes CSV text values so commas or quotes do not break the CSV format.
+     */
+    private String escapeCsv(String value) {
+        if (value == null) {
+            return "";
+        }
+
+        String escapedValue = value.replace("\"", "\"\"");
+
+        return "\"" + escapedValue + "\"";
     }
 }

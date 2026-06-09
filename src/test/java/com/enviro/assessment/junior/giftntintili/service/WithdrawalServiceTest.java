@@ -18,13 +18,12 @@ import static org.mockito.Mockito.when;
 class WithdrawalServiceTest {
 
     private ProductRepository productRepository;
-    private WithdrawalRepository withdrawalRepository;
     private WithdrawalService withdrawalService;
 
     @BeforeEach
     void setup() {
         productRepository = Mockito.mock(ProductRepository.class);
-        withdrawalRepository = Mockito.mock(WithdrawalRepository.class);
+        WithdrawalRepository withdrawalRepository = Mockito.mock(WithdrawalRepository.class);
 
         withdrawalService = new WithdrawalService(
                 productRepository,

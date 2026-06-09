@@ -31,6 +31,8 @@ public class Withdrawal {
      */
     private BigDecimal amount;
 
+    private BigDecimal remainingBalance;
+
     /**
      * Date and time when the withdrawal was created.
      */
