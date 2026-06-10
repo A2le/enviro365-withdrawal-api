@@ -237,7 +237,11 @@ sa
 Password:
 (blank)
 ```
+swagger url
 
+```text
+http://localhost:8080/swagger-ui/index.html
+```
 ---
 
 ## Running Tests
