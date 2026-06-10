@@ -16,4 +16,12 @@ public interface WithdrawalRepository extends JpaRepository<Withdrawal, Long> {
      * Finds all withdrawals linked to a specific product.
      */
     List<Withdrawal> findByProductId(Long productId);
+
+    /**
+     * Finds all withdrawals belonging to a specific investor.
+     *
+     * This works by navigating:
+     * Withdrawal -> Product -> Investor -> ID
+     */
+    List<Withdrawal> findByProductInvestorId(Long investorId);
 }

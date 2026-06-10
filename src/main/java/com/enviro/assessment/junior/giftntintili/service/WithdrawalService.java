@@ -11,6 +11,7 @@ import com.enviro.assessment.junior.giftntintili.repository.ProductRepository;
 import com.enviro.assessment.junior.giftntintili.repository.WithdrawalRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import java.time.format.DateTimeFormatter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -23,8 +24,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class WithdrawalService {
 
+
+
     private final ProductRepository productRepository;
     private final WithdrawalRepository withdrawalRepository;
+
+    private static final DateTimeFormatter CSV_DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     /**
      * Creates a withdrawal after validating all business rules.
@@ -110,19 +116,26 @@ public class WithdrawalService {
     }
 
     /**
-     * Exports all withdrawals as formatted CSV text.
+     * Exports withdrawals as formatted CSV text.
+     *
+     * If investorId is provided, only withdrawals linked to that investor
+     * will be exported. Otherwise, all withdrawals will be exported.
      */
-    public String exportWithdrawalsToCsv() {
+    public String exportWithdrawalsToCsv(Long investorId) {
         StringBuilder csv = new StringBuilder();
 
         csv.append("Withdrawal ID,Product ID,Product Name,Amount,Withdrawal Date,Remaining Balance\n");
 
-        withdrawalRepository.findAll().forEach(withdrawal -> {
+        List<Withdrawal> withdrawals = investorId == null
+                ? withdrawalRepository.findAll()
+                : withdrawalRepository.findByProductInvestorId(investorId);
+
+        withdrawals.forEach(withdrawal -> {
             csv.append(withdrawal.getId()).append(",");
             csv.append(withdrawal.getProduct().getId()).append(",");
             csv.append(escapeCsv(withdrawal.getProduct().getName())).append(",");
             csv.append(formatMoney(withdrawal.getAmount())).append(",");
-            csv.append(withdrawal.getWithdrawalDate()).append(",");
+            csv.append(withdrawal.getWithdrawalDate().format(CSV_DATE_FORMATTER)).append(",");
             csv.append(formatMoney(withdrawal.getRemainingBalance())).append("\n");
         });
 

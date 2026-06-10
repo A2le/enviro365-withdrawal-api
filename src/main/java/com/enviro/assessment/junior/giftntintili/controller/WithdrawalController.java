@@ -47,14 +47,16 @@ public class WithdrawalController {
     }
 
     /**
-     * Exports all withdrawals as a downloadable CSV file.
+     * Exports withdrawal records as a downloadable CSV file.
      *
-     * Example:
-     * GET /api/withdrawals/export
+     * Optional filter:
+     * GET /api/withdrawals/export?investorId=1
      */
     @GetMapping("/export")
-    public ResponseEntity<String> exportWithdrawals() {
-        String csvData = withdrawalService.exportWithdrawalsToCsv();
+    public ResponseEntity<String> exportWithdrawals(
+            @RequestParam(required = false) Long investorId
+    ) {
+        String csvData = withdrawalService.exportWithdrawalsToCsv(investorId);
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=withdrawals.csv")
